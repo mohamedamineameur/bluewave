@@ -1,0 +1,78 @@
+{
+  "Brand": {
+    "name": "BlueWave",
+    "tagline": "Premium residential services in Gatineau and Ottawa"
+  },
+  "Nav": {
+    "services": "Services",
+    "catalog": "Catalog",
+    "reviews": "Reviews",
+    "quote": "Get a quote",
+    "book": "Book",
+    "account": "Account",
+    "admin": "Admin"
+  },
+  "Home": {
+    "heroTitle": "Pool & Home Services in Gatineau/Ottawa",
+    "heroSubtitle": "Fast, reliable, professional service. Book in 60 seconds.",
+    "ctaPrimary": "Book Now",
+    "ctaSecondary": "Get a Quote",
+    "trustLine": "4.9 rating · 200+ clients · Trusted locally",
+    "heroImageAlt": "BlueWave technician on a pool service call",
+    "panelChipLocation": "Gatineau · Ottawa",
+    "panelChipServices": "Pools & home",
+    "panelTitle": "Clean work. On time. Professional.",
+    "panelSubtitle": "A local team with disciplined execution.",
+    "featureReactivity": "Responsiveness",
+    "featureReactivityTitle": "Appointments scheduled fast",
+    "featureReactivityText": "Clear request, quick confirmation, simple follow-up.",
+    "featureQuality": "Quality",
+    "featureQualityTitle": "Clean and reliable work",
+    "featureQualityText": "Rigorous execution, respect for your home, neat finishing.",
+    "featureSimplicity": "Simplicity",
+    "featureSimplicityTitle": "Book in 60 seconds",
+    "featureSimplicityText": "4 steps max, clear progress, mobile-first."
+  },
+  "MobileMenu": {
+    "menu": "Menu",
+    "close": "Close",
+    "switchLanguage": "Switch language"
+  },
+  "QuickActions": {
+    "call": "Call",
+    "book": "Book"
+  },
+  "Catalog": {
+    "title": "Catalog and pricing",
+    "intro": "Current offerings for Gatineau and Ottawa. Durations and amounts are planning guides; final scope is confirmed when you book or request a quote.",
+    "empty": "The catalog is being updated. Contact us for a quick quote.",
+    "durationLabel": "Typical duration:",
+    "fromPrice": "From",
+    "ctaBook": "Book now",
+    "ctaQuote": "Request a quote",
+    "linkServices": "Services overview"
+  },
+  "Services": {
+    "title": "BlueWave services",
+    "intro": "A local team for pools and home projects: clean execution, clear scheduling, straightforward follow-up. The online catalog reflects what we offer; pricing is indicative.",
+    "poolKicker": "Pools",
+    "poolTitle": "Opening, closing, maintenance, repairs",
+    "poolLead": "Scheduled work to keep water healthy and equipment dependable, with consistent workmanship.",
+    "poolBullet1": "Spring opening, startup checks, filtration and water balance.",
+    "poolBullet2": "Ongoing maintenance, troubleshooting, and minor equipment repairs.",
+    "poolBullet3": "Winterization and safe shutdown for the season.",
+    "handymanKicker": "Home",
+    "handymanTitle": "Residential handyman",
+    "handymanLead": "Small jobs and installs so you can move forward without juggling multiple trades.",
+    "handymanBullet1": "Furniture assembly, accessories, light installs.",
+    "handymanBullet2": "Minor repairs, adjustments, general upkeep.",
+    "handymanBullet3": "Prep work after a move or before larger renovations.",
+    "previewTitle": "Catalog preview",
+    "previewLead": "A sample of active offerings. Open the full catalog for the complete list and pricing.",
+    "previewEmpty": "Offerings will appear here once they are published in the admin catalog.",
+    "ctaFullCatalog": "View full catalog",
+    "ctaBook": "Book",
+    "ctaQuote": "Get a quote"
+  }
+}
+

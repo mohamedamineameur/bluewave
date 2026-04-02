@@ -1,0 +1,1 @@
+export const CHAT_REQUEST_MAX_MESSAGES = 40;

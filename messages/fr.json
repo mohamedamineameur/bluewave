@@ -1,0 +1,78 @@
+{
+  "Brand": {
+    "name": "BlueWave",
+    "tagline": "Services résidentiels premium à Gatineau et Ottawa"
+  },
+  "Nav": {
+    "services": "Services",
+    "catalog": "Catalogue",
+    "reviews": "Avis",
+    "quote": "Soumission",
+    "book": "Réserver",
+    "account": "Compte",
+    "admin": "Admin"
+  },
+  "Home": {
+    "heroTitle": "Services piscine et maison à Gatineau/Ottawa",
+    "heroSubtitle": "Rapide, fiable, professionnel. Réservez en 60 secondes.",
+    "ctaPrimary": "Réserver",
+    "ctaSecondary": "Soumission",
+    "trustLine": "4,9 ⭐ · 200+ clients · Recommandé localement",
+    "heroImageAlt": "Ouvrier BlueWave en intervention piscine",
+    "panelChipLocation": "Gatineau · Ottawa",
+    "panelChipServices": "Piscines & maison",
+    "panelTitle": "Travail propre. Ponctuel. Pro.",
+    "panelSubtitle": "Une équipe locale, une exécution rigoureuse.",
+    "featureReactivity": "Réactivité",
+    "featureReactivityTitle": "Rendez-vous planifiés vite",
+    "featureReactivityText": "Demande claire, confirmation rapide, suivi simple.",
+    "featureQuality": "Qualité",
+    "featureQualityTitle": "Travail propre et fiable",
+    "featureQualityText": "Exécution rigoureuse, respect des lieux, finitions nettes.",
+    "featureSimplicity": "Simplicité",
+    "featureSimplicityTitle": "Réservation en 60 secondes",
+    "featureSimplicityText": "4 étapes max, progress clair, mobile-first."
+  },
+  "MobileMenu": {
+    "menu": "Menu",
+    "close": "Fermer",
+    "switchLanguage": "Changer de langue"
+  },
+  "QuickActions": {
+    "call": "Appeler",
+    "book": "Réserver"
+  },
+  "Catalog": {
+    "title": "Catalogue et tarification",
+    "intro": "Prestations actuelles pour la région de Gatineau et d’Ottawa. Les durées et montants servent de repère pour planifier l’intervention ; le détail final est confirmé lors de la réservation ou de la soumission.",
+    "empty": "Le catalogue est en cours de mise à jour. Contacte-nous pour une soumission rapide.",
+    "durationLabel": "Durée indicative :",
+    "fromPrice": "À partir de",
+    "ctaBook": "Réserver",
+    "ctaQuote": "Demander une soumission",
+    "linkServices": "Vue d’ensemble des services"
+  },
+  "Services": {
+    "title": "Services BlueWave",
+    "intro": "Une équipe locale pour la piscine et la maison : exécution soignée, créneaux clairs, suivi simple. Le catalogue en ligne reflète les prestations offertes ; les tarifs sont indicatifs.",
+    "poolKicker": "Piscines",
+    "poolTitle": "Ouverture, fermeture, entretien, réparations",
+    "poolLead": "Interventions planifiées pour garder l’eau saine et l’équipement fiable, sans surprise sur la méthode de travail.",
+    "poolBullet1": "Ouverture et mise en route, vérifications filtration et chimie.",
+    "poolBullet2": "Entretien régulier, dépannage et petites réparations d’équipement.",
+    "poolBullet3": "Fermeture hivernale et mise en sécurité du bassin.",
+    "handymanKicker": "Maison",
+    "handymanTitle": "Homme à tout faire résidentiel",
+    "handymanLead": "Petits travaux et installations pour avancer sans attendre plusieurs corps de métier.",
+    "handymanBullet1": "Montage de meubles, pose d’accessoires, petites installations.",
+    "handymanBullet2": "Réparations légères, ajustements, entretien général.",
+    "handymanBullet3": "Préparation d’espaces avant travaux ou après achat.",
+    "previewTitle": "Aperçu du catalogue",
+    "previewLead": "Extrait des prestations actives. Consulte le catalogue complet pour la liste détaillée et les prix.",
+    "previewEmpty": "Les offres seront affichées dès qu’elles seront publiées dans l’administration.",
+    "ctaFullCatalog": "Voir le catalogue complet",
+    "ctaBook": "Réserver",
+    "ctaQuote": "Soumission"
+  }
+}
+

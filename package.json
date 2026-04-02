@@ -6,21 +6,49 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "db:migrate": "tsx ./src/server/db/scripts/migrate-cli.ts",
+    "auth:make-admin": "tsx ./src/server/db/scripts/make-admin.ts",
+    "db:seed-technicians": "tsx ./src/server/db/scripts/seed-technicians.ts",
+    "embed:knowledge": "tsx ./src/server/db/scripts/embed-knowledge.ts",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@auth/sequelize-adapter": "^2.11.1",
+    "bcryptjs": "^3.0.3",
+    "clsx": "^2.1.1",
+    "franc": "^6.2.0",
     "next": "16.2.1",
+    "next-auth": "^4.24.13",
+    "next-intl": "^4.8.3",
+    "nodemailer": "^7.0.13",
+    "openai": "^6.33.0",
+    "pg": "^8.20.0",
+    "pg-hstore": "^2.3.4",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "sequelize": "^6.37.8",
+    "stripe": "^21.0.1",
+    "tailwind-merge": "^3.5.0",
+    "twilio": "^5.13.1",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/nodemailer": "^7.0.11",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
+    "prettier": "^3.8.1",
+    "prettier-plugin-tailwindcss": "^0.7.2",
+    "sequelize-cli": "^6.6.5",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.21.0",
+    "typescript": "^5",
+    "vitest": "^4.1.2"
   }
 }
