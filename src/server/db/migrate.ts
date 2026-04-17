@@ -21,6 +21,8 @@ const MIGRATIONS: Array<{
   { id: "0010_admin_audit_logs", importPath: "./migrations/0010_admin_audit_logs" },
   { id: "0011_cms_pages", importPath: "./migrations/0011_cms_pages" },
   { id: "0012_knowledge_chunks", importPath: "./migrations/0012_knowledge_chunks" },
+  { id: "0013_site_config_versions", importPath: "./migrations/0013_site_config_versions" },
+  { id: "0014_slug_reservations", importPath: "./migrations/0014_slug_reservations" },
 ];
 
 export async function runMigrations() {

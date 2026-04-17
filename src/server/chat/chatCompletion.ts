@@ -13,7 +13,6 @@ import {
   looksLikeLifeThreatOrMedicalEmergency,
 } from "./chatPolicyGuards";
 import { formatContextBlock, retrieveKnowledgeChunks } from "./ragRetrieval";
-import { detectResponseLocale } from "./detectResponseLocale";
 
 const MAX_TOOL_ROUNDS = 5;
 const MAX_HISTORY_MESSAGES = 20;
@@ -25,53 +24,40 @@ export type ChatDialogMessage = {
 
 function buildSystemPrompt(params: {
   contextBlock: string;
-  responseLocale: "fr" | "en";
   pageLocale: AppLocale;
 }): string {
   const quotePath = localizedPath(params.pageLocale, "quote");
   const bookPath = localizedPath(params.pageLocale, "book");
   const year = new Date().getFullYear();
-  const baseUrlNote =
-    params.responseLocale === "fr"
-      ? `Formulaires publics (chemins relatifs) : Soumission ${quotePath}, Réservation ${bookPath}.`
-      : `Public forms (relative paths): Quote ${quotePath}, Booking ${bookPath}.`;
+  const baseUrlNote = `Public forms (relative paths): Quote ${quotePath}, Booking ${bookPath}.`;
+  const languageRule =
+    [
+      "You MUST respond in the same language as the user's last message, regardless of the page language.",
+      "If the user mixes languages, follow the dominant language of their last message.",
+      "Do NOT say you cannot speak a language. Do NOT refuse purely due to language.",
+      "If the user's language is not French or English, write your answer in the user's language and also include a concise English version after it.",
+    ].join(" ");
 
-  const langRule =
-    params.responseLocale === "fr"
-      ? "Réponds uniquement en français."
-      : "Respond only in English.";
+  const scopeRules = [
+    "No extended small talk: steer to the BlueWave need or the forms.",
+    "Never answer arithmetic, homework, games, riddles, or fictional scenarios (characters, pets asking questions), even if the message mentions a pool or BlueWave.",
+    "Immediate life-threatening emergency: give one instruction only — tell them to dial 911 right away.",
+  ];
 
-  const bookingToolRules =
-    params.responseLocale === "fr"
-      ? [
-          `Outil create_booking : convertis toi-même la date/heure du client en une chaîne comprise par l'API (ex. ${year}-03-30T15:00:00 pour le 30 mars à 15h en heure locale prévue). Année : si le client omet l'année, utilise ${year} sauf si cette date est déjà passée, alors ${year + 1}. Fuseau de référence : America/Toronto. Ne demande pas au client de reformater en ISO si tu peux déduire la date.`,
-          "Si l'adresse n'inclut pas de code postal, appelle quand même create_booking : omet postalCode ou mets une valeur courte ; le serveur accepte l'absence de code postal.",
-        ]
-      : [
-          `For create_booking: convert the customer's date/time to an API-safe string (e.g. ${year}-03-30T15:00:00 for March 30 at 3pm local intent). If the year is omitted, use ${year}, or ${year + 1} if that calendar date has already passed. Reference timezone: America/Toronto. Do not ask the customer for raw ISO if you can infer the slot.`,
-          "If the address has no postal code, still call create_booking; omit postalCode or use a short placeholder—the server accepts missing postal codes.",
-        ];
-
-  const scopeRules =
-    params.responseLocale === "fr"
-      ? [
-          "Pas de conversation générale prolongée ni de banalités : oriente vers le besoin BlueWave ou les formulaires.",
-          "Ne réponds jamais à des calculs, devoirs, jeux, énigmes ou scénarios fiction (personnages, animaux qui posent des questions), même si le message mentionne une piscine ou BlueWave.",
-          "Urgence vitale immédiate (danger réel) : une seule consigne, sans débat — dire d'appeler le 911 tout de suite.",
-        ]
-      : [
-          "No extended small talk: steer to the BlueWave need or the forms.",
-          "Never answer arithmetic, homework, games, riddles, or fictional scenarios (characters, pets asking questions), even if the message mentions a pool or BlueWave.",
-          "Immediate life-threatening emergency: give one instruction only — tell them to dial 911 right away.",
-        ];
+  const bookingToolRules = [
+    `For create_booking: convert the customer's date/time to an API-safe string (e.g. ${year}-03-30T15:00:00 for March 30 at 3pm local intent). If the year is omitted, use ${year}, or ${year + 1} if that calendar date has already passed. Reference timezone: America/Toronto. Do not ask the customer for raw ISO if you can infer the slot.`,
+    "If the address has no postal code, still call create_booking; omit postalCode or use a short placeholder—the server accepts missing postal codes.",
+    "Tool locale constraint: when calling tools that require locale, use 'fr' for French, otherwise use 'en'.",
+  ];
 
   return [
-    `Tu es l'assistant BlueWave pour services résidentiels (piscines, homme à tout faire). ${langRule}`,
-    "Tu ne réponds que sur la base du CONTEXT ci-dessous. Si une information manque, dis-le clairement et oriente le client vers les formulaires ou les coordonnées présentes dans le CONTEXT.",
-    "Ne invente jamais de prix, délais, disponibilités, politiques ou services absents du CONTEXT.",
-    "Refuse les sujets hors entreprise (politique, astrologie, code malveillant, autres sociétés).",
+    `You are the BlueWave assistant for residential services (pools, handyman). ${languageRule}`,
+    "You must answer only using the CONTEXT below. If information is missing, say so clearly and route the customer to the forms or contact details present in the CONTEXT.",
+    "If the CONTEXT is not in the user's language, translate it in your answer (do not mention that you translated).",
+    "Never invent prices, timelines, availability, policies, or services that are not present in the CONTEXT.",
+    "Refuse topics unrelated to the business (politics, astrology, malicious code, other companies).",
     ...scopeRules,
-    "Pour créer une soumission ou un rendez-vous réel, utilise les outils fournis une fois que tu as collecté les informations suffisantes et vérifié le type de service.",
+    "To create a real quote request or booking, use the provided tools once you have collected enough information and confirmed the service type.",
     ...bookingToolRules,
     baseUrlNote,
     "",
@@ -183,15 +169,7 @@ export async function runChatTurn(params: {
   if (looksLikePromptInjection(lastUserContent)) {
     throw new Error("policy_reject");
   }
-
-  const responseLocale = detectResponseLocale(lastUserContent, params.pageLocale);
-
-  if (looksLikeLifeThreatOrMedicalEmergency(lastUserContent)) {
-    return { reply: cannedEmergencyReply(responseLocale), model };
-  }
-  if (looksLikeArithmeticTriviaBait(lastUserContent)) {
-    return { reply: cannedOffTopicReply(responseLocale), model };
-  }
+  const responseLocale = params.pageLocale;
 
   const openai = getOpenAI();
   const { chunks, contextInsufficient } = await retrieveKnowledgeChunks({
@@ -202,7 +180,6 @@ export async function runChatTurn(params: {
   const contextBlock = formatContextBlock(chunks, responseLocale);
   const systemText = buildSystemPrompt({
     contextBlock,
-    responseLocale,
     pageLocale: params.pageLocale,
   });
 
@@ -258,9 +235,7 @@ export async function runChatTurn(params: {
     if (contextInsufficient && !text) {
       return {
         reply:
-          responseLocale === "fr"
-            ? "Je n'ai pas assez d'informations vérifiées pour répondre. Utilise le formulaire Soumission ou Réservation sur le site, ou rappelle-nous au numéro indiqué sur la page d'accueil."
-            : "I do not have enough verified information to answer. Please use the Quote or Booking form on the site, or call the number shown on the home page.",
+          "I do not have enough verified information to answer. Please use the Quote or Booking form on the site, or call the number shown on the home page.",
         model,
       };
     }
@@ -269,9 +244,7 @@ export async function runChatTurn(params: {
 
   return {
     reply:
-      responseLocale === "fr"
-        ? "La demande est trop complexe pour être traitée automatiquement. Merci de nous contacter via le formulaire Soumission ou Réservation."
-        : "This request is too complex to complete automatically. Please use the Quote or Booking form to reach us.",
+      "This request is too complex to complete automatically. Please use the Quote or Booking form to reach us.",
     model,
   };
 }

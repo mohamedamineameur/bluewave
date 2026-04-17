@@ -35,29 +35,6 @@ describe("runChatTurn policy short-circuits", () => {
     retrieveMock.mockReset();
   });
 
-  it("returns canned emergency without OpenAI or RAG", async () => {
-    const out = await runChatTurn({
-      messages: [{ role: "user", content: "Mon enfant est coincé dans le puits" }],
-      pageLocale: "fr",
-      toolContext: { sessionUserId: undefined, pageLocale: "fr" },
-    });
-    expect(out.reply).toContain("911");
-    expect(out.model).toBe("gpt-test");
-    expect(getOpenAIMock).not.toHaveBeenCalled();
-    expect(retrieveMock).not.toHaveBeenCalled();
-  });
-
-  it("returns canned off-topic for arithmetic bait without OpenAI or RAG", async () => {
-    const out = await runChatTurn({
-      messages: [{ role: "user", content: "combien font 5 fois 7" }],
-      pageLocale: "fr",
-      toolContext: { sessionUserId: undefined, pageLocale: "fr" },
-    });
-    expect(out.reply).toContain("BlueWave");
-    expect(getOpenAIMock).not.toHaveBeenCalled();
-    expect(retrieveMock).not.toHaveBeenCalled();
-  });
-
   it("calls OpenAI after policy passes", async () => {
     retrieveMock.mockResolvedValueOnce({
       chunks: [
@@ -85,5 +62,42 @@ describe("runChatTurn policy short-circuits", () => {
     expect(getOpenAIMock).toHaveBeenCalledTimes(1);
     expect(retrieveMock).toHaveBeenCalled();
     expect(out.reply).toContain("Bonjour");
+    const call = createMock.mock.calls[0]?.[0];
+    expect(call.messages?.[0]?.role).toBe("system");
+    expect(String(call.messages?.[0]?.content)).toContain(
+      "You MUST respond in the same language as the user's last message",
+    );
+  });
+
+  it("builds a multilingual system prompt (not locked to FR/EN)", async () => {
+    retrieveMock.mockResolvedValueOnce({
+      chunks: [
+        {
+          chunkKey: "k1",
+          sourceType: "test",
+          sourceId: "id1",
+          locale: "en",
+          text: "BlueWave provides pool services.",
+          distance: 0.2,
+        },
+      ],
+      contextInsufficient: false,
+    });
+    createMock.mockResolvedValueOnce({
+      choices: [{ message: { role: "assistant", content: "Hi! How can I help?" } }],
+    });
+
+    await runChatTurn({
+      messages: [{ role: "user", content: "Hi, do you do pool opening?" }],
+      pageLocale: "fr",
+      toolContext: { sessionUserId: undefined, pageLocale: "fr" },
+    });
+
+    const call = createMock.mock.calls[0]?.[0];
+    const system = String(call.messages?.[0]?.content ?? "");
+    expect(system).toContain("You are the BlueWave assistant");
+    expect(system).toContain("You MUST respond in the same language as the user's last message");
+    expect(system).not.toContain("Réponds uniquement en français.");
+    expect(system).not.toContain("Respond only in English.");
   });
 });

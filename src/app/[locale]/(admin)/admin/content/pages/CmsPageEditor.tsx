@@ -51,6 +51,19 @@ const emptyCta = (): CmsBlock => ({
   variant: "primary",
 });
 
+function blockKindLabel(locale: AppLocale, type: CmsBlock["type"]): string {
+  if (type === "hero") {
+    return copy(locale, "Grand bandeau (titre + sous-titre)", "Large banner (title + subtitle)");
+  }
+  if (type === "heading") {
+    return copy(locale, "Titre intermédiaire", "Section heading");
+  }
+  if (type === "paragraph") {
+    return copy(locale, "Paragraphe de texte", "Text paragraph");
+  }
+  return copy(locale, "Bouton (lien)", "Button (link)");
+}
+
 export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial: PagePayload }) {
   const router = useRouter();
   const [slug, setSlug] = useState(initial.slug);
@@ -84,7 +97,13 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
     });
     setSaving(false);
     if (response.status === 409) {
-      setError(copy(locale, "Slug et langue déjà utilisés.", "Slug and language already in use."));
+      setError(
+        copy(
+          locale,
+          "Cette langue et cette fin d’adresse web sont déjà utilisées. Changez l’un ou l’autre.",
+          "This language and web address ending are already in use. Change one of them.",
+        ),
+      );
       return;
     }
     if (!response.ok) {
@@ -122,54 +141,84 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
         <p className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">{error}</p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <label className="block text-sm font-medium text-foreground">
-          slug
-          <input value={slug} onChange={(e) => setSlug(e.target.value)} className={inp} />
-        </label>
-        <label className="block text-sm font-medium text-foreground">
-          {copy(locale, "Langue", "Language")}
-          <select
-            value={pageLocale}
-            onChange={(e) => setPageLocale(e.target.value)}
-            className={inp}
-          >
-            <option value="fr">fr</option>
-            <option value="en">en</option>
-          </select>
-        </label>
-        <label className="block text-sm font-medium text-foreground md:col-span-2">
-          {copy(locale, "Titre (interne & défaut SEO)", "Title (internal & default SEO)")}
-          <input value={title} onChange={(e) => setTitle(e.target.value)} className={inp} />
-        </label>
-        <label className="block text-sm font-medium text-foreground md:col-span-2">
-          {copy(locale, "Meta titre (optionnel)", "Meta title (optional)")}
-          <input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} className={inp} />
-        </label>
-        <label className="block text-sm font-medium text-foreground md:col-span-2">
-          {copy(locale, "Meta description (optionnel)", "Meta description (optional)")}
-          <textarea value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} className={ta} rows={2} />
-        </label>
-        <label className="flex items-center gap-2 text-sm font-medium text-foreground md:col-span-2">
-          <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
-          {copy(locale, "Publiée", "Published")}
-        </label>
+      <div className="rounded-2xl border border-foreground/10 p-4 sm:p-5">
+        <h2 className="text-base font-semibold text-foreground">
+          {copy(locale, "Réglages de la page", "Page settings")}
+        </h2>
+        <p className="mt-1 text-sm text-foreground/70">
+          {copy(
+            locale,
+            "Ces informations définissent l’adresse de la page et comment elle apparaît dans les moteurs de recherche (optionnel).",
+            "These control the page address and how it may appear in search results (optional).",
+          )}
+        </p>
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <label className="block text-sm font-medium text-foreground">
+            {copy(locale, "Fin de l’adresse web", "End of the web address")}
+            <input value={slug} onChange={(e) => setSlug(e.target.value)} className={inp} />
+            <span className="mt-1 block font-mono text-xs text-foreground/60">
+              /{pageLocale}/cms/{slug || "…"}
+            </span>
+          </label>
+          <label className="block text-sm font-medium text-foreground">
+            {copy(locale, "Langue de la page", "Page language")}
+            <select value={pageLocale} onChange={(e) => setPageLocale(e.target.value)} className={inp}>
+              <option value="fr">{copy(locale, "Français", "French")}</option>
+              <option value="en">{copy(locale, "Anglais", "English")}</option>
+            </select>
+          </label>
+          <label className="block text-sm font-medium text-foreground md:col-span-2">
+            {copy(locale, "Titre principal (interne et affichage par défaut)", "Main title (internal and default display)")}
+            <input value={title} onChange={(e) => setTitle(e.target.value)} className={inp} />
+          </label>
+          <label className="block text-sm font-medium text-foreground md:col-span-2">
+            {copy(locale, "Titre pour Google et autres moteurs (optionnel)", "Title for Google and search (optional)")}
+            <input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} className={inp} />
+          </label>
+          <label className="block text-sm font-medium text-foreground md:col-span-2">
+            {copy(
+              locale,
+              "Courte description pour Google (optionnel, 1–2 phrases)",
+              "Short description for Google (optional, 1–2 sentences)",
+            )}
+            <textarea value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} className={ta} rows={2} />
+          </label>
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground md:col-span-2">
+            <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
+            {copy(
+              locale,
+              "Page publiée (visible sur le site et dans le menu du haut)",
+              "Published (visible on the site and in the top menu)",
+            )}
+          </label>
+        </div>
       </div>
 
-      <div className="space-y-6 rounded-2xl border border-foreground/10 p-4">
-        <h2 className="text-sm font-semibold text-foreground">{copy(locale, "Blocs", "Blocks")}</h2>
+      <div className="space-y-6 rounded-2xl border border-foreground/10 p-4 sm:p-5">
+        <div>
+          <h2 className="text-base font-semibold text-foreground">
+            {copy(locale, "Contenu de la page", "Page content")}
+          </h2>
+          <p className="mt-1 text-sm text-foreground/70">
+            {copy(
+              locale,
+              "Ajoutez des blocs et faites-les défiler du haut vers le bas : c’est l’ordre d’affichage sur le site.",
+              "Add blocks from top to bottom: that is the order visitors see.",
+            )}
+          </p>
+        </div>
         {blocks.map((block, index) => (
           <div key={index} className="space-y-3 rounded-xl bg-foreground/[0.03] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium uppercase tracking-wide text-foreground/60">{block.type}</span>
+              <span className="text-sm font-medium text-foreground">{blockKindLabel(locale, block.type)}</span>
               <Button type="button" variant="secondary" size="sm" onClick={() => removeBlock(index)}>
-                {copy(locale, "Retirer", "Remove")}
+                {copy(locale, "Retirer ce bloc", "Remove this block")}
               </Button>
             </div>
             {block.type === "hero" ? (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <label className="text-sm font-medium text-foreground">
-                  titleFr
+                  {copy(locale, "Titre (français)", "Title (French)")}
                   <input
                     value={block.titleFr}
                     onChange={(e) => updateBlock(index, { ...block, titleFr: e.target.value })}
@@ -177,7 +226,7 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
                   />
                 </label>
                 <label className="text-sm font-medium text-foreground">
-                  titleEn
+                  {copy(locale, "Titre (anglais)", "Title (English)")}
                   <input
                     value={block.titleEn}
                     onChange={(e) => updateBlock(index, { ...block, titleEn: e.target.value })}
@@ -185,7 +234,7 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
                   />
                 </label>
                 <label className="text-sm font-medium text-foreground md:col-span-2">
-                  subtitleFr
+                  {copy(locale, "Sous-titre (français)", "Subtitle (French)")}
                   <textarea
                     value={block.subtitleFr ?? ""}
                     onChange={(e) => updateBlock(index, { ...block, subtitleFr: e.target.value })}
@@ -194,7 +243,7 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
                   />
                 </label>
                 <label className="text-sm font-medium text-foreground md:col-span-2">
-                  subtitleEn
+                  {copy(locale, "Sous-titre (anglais)", "Subtitle (English)")}
                   <textarea
                     value={block.subtitleEn ?? ""}
                     onChange={(e) => updateBlock(index, { ...block, subtitleEn: e.target.value })}
@@ -207,7 +256,7 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
             {block.type === "paragraph" ? (
               <div className="grid grid-cols-1 gap-3">
                 <label className="text-sm font-medium text-foreground">
-                  textFr
+                  {copy(locale, "Texte (français)", "Text (French)")}
                   <textarea
                     value={block.textFr}
                     onChange={(e) => updateBlock(index, { ...block, textFr: e.target.value })}
@@ -216,7 +265,7 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
                   />
                 </label>
                 <label className="text-sm font-medium text-foreground">
-                  textEn
+                  {copy(locale, "Text (English)", "Text (English)")}
                   <textarea
                     value={block.textEn}
                     onChange={(e) => updateBlock(index, { ...block, textEn: e.target.value })}
@@ -229,7 +278,7 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
             {block.type === "heading" ? (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 <label className="text-sm font-medium text-foreground">
-                  level
+                  {copy(locale, "Taille du titre", "Heading size")}
                   <select
                     value={block.level}
                     onChange={(e) =>
@@ -237,12 +286,12 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
                     }
                     className={inp}
                   >
-                    <option value={2}>2</option>
-                    <option value={3}>3</option>
+                    <option value={2}>{copy(locale, "Moyen (recommandé)", "Medium (recommended)")}</option>
+                    <option value={3}>{copy(locale, "Plus petit", "Smaller")}</option>
                   </select>
                 </label>
                 <label className="text-sm font-medium text-foreground md:col-span-2">
-                  textFr
+                  {copy(locale, "Texte (français)", "Text (French)")}
                   <input
                     value={block.textFr}
                     onChange={(e) => updateBlock(index, { ...block, textFr: e.target.value })}
@@ -250,7 +299,7 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
                   />
                 </label>
                 <label className="text-sm font-medium text-foreground md:col-span-3">
-                  textEn
+                  {copy(locale, "Texte (anglais)", "Text (English)")}
                   <input
                     value={block.textEn}
                     onChange={(e) => updateBlock(index, { ...block, textEn: e.target.value })}
@@ -262,7 +311,7 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
             {block.type === "cta" ? (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <label className="text-sm font-medium text-foreground">
-                  labelFr
+                  {copy(locale, "Libellé du bouton (français)", "Button label (French)")}
                   <input
                     value={block.labelFr}
                     onChange={(e) => updateBlock(index, { ...block, labelFr: e.target.value })}
@@ -270,7 +319,7 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
                   />
                 </label>
                 <label className="text-sm font-medium text-foreground">
-                  labelEn
+                  {copy(locale, "Libellé du bouton (anglais)", "Button label (English)")}
                   <input
                     value={block.labelEn}
                     onChange={(e) => updateBlock(index, { ...block, labelEn: e.target.value })}
@@ -278,15 +327,16 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
                   />
                 </label>
                 <label className="text-sm font-medium text-foreground md:col-span-2">
-                  href
+                  {copy(locale, "Lien du bouton (page du site ou adresse complète)", "Button link (site page or full URL)")}
                   <input
                     value={block.href}
                     onChange={(e) => updateBlock(index, { ...block, href: e.target.value })}
                     className={inp}
+                    placeholder="/fr/soumission"
                   />
                 </label>
                 <label className="text-sm font-medium text-foreground">
-                  variant
+                  {copy(locale, "Style du bouton", "Button style")}
                   <select
                     value={block.variant ?? "primary"}
                     onChange={(e) =>
@@ -297,8 +347,8 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
                     }
                     className={inp}
                   >
-                    <option value="primary">primary</option>
-                    <option value="secondary">secondary</option>
+                    <option value="primary">{copy(locale, "Principal (mis en avant)", "Primary (emphasized)")}</option>
+                    <option value="secondary">{copy(locale, "Secondaire (discret)", "Secondary (subtle)")}</option>
                   </select>
                 </label>
               </div>
@@ -308,16 +358,16 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
 
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="secondary" size="sm" onClick={() => setBlocks((p) => [...p, emptyHero()])}>
-            + Hero
+            {copy(locale, "+ Grand bandeau", "+ Banner")}
           </Button>
           <Button type="button" variant="secondary" size="sm" onClick={() => setBlocks((p) => [...p, emptyHeading()])}>
-            + Heading
+            {copy(locale, "+ Titre", "+ Heading")}
           </Button>
           <Button type="button" variant="secondary" size="sm" onClick={() => setBlocks((p) => [...p, emptyParagraph()])}>
-            + Paragraph
+            {copy(locale, "+ Paragraphe", "+ Paragraph")}
           </Button>
           <Button type="button" variant="secondary" size="sm" onClick={() => setBlocks((p) => [...p, emptyCta()])}>
-            + CTA
+            {copy(locale, "+ Bouton", "+ Button")}
           </Button>
         </div>
       </div>
@@ -332,17 +382,17 @@ export function CmsPageEditor({ locale, initial }: { locale: AppLocale; initial:
       </div>
 
       <p className="text-xs text-foreground/65">
-        {copy(locale, "URL publique : ", "Public URL: ")}
+        {copy(locale, "Adresse publique : ", "Public address: ")}
         <code className="rounded bg-foreground/10 px-1 py-0.5">
           /{pageLocale}/cms/{slug || "…"}
         </code>
         {published
           ? copy(
               locale,
-              " — Lien aussi dans le menu du site (haut de page).",
-              " — Also linked in the site header menu.",
+              " — Visible dans le menu du haut du site.",
+              " — Shown in the site’s top menu.",
             )
-          : null}
+          : copy(locale, " — Brouillon : les visiteurs ne voient pas cette page.", " — Draft: visitors do not see this page.")}
       </p>
     </div>
   );

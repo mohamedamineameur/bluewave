@@ -11,12 +11,22 @@ import { localizedPath } from "@/i18n/paths";
 import { Button } from "@/ui/components/Button";
 import { Container } from "@/ui/components/Container";
 import { getPublishedCmsNavLinks } from "@/server/cms/cmsPagePublic";
-import { getFooterStructure, getSiteContactSettings, getThemeTokens } from "@/server/content/siteContentService";
+import { getFooterStructure, getSiteContactSettings } from "@/server/content/siteContentService";
+import { getPublishedSiteConfig } from "@/server/siteConfig/siteConfigService";
+import { siteThemeToCssVars } from "@/server/siteConfig/themeCssVars";
 import { ChatWidget } from "./ChatWidget";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { MobileMenu } from "./MobileMenu";
 
 export const dynamic = "force-dynamic";
+
+function cssVarsToInlineRule(selector: string, vars: Record<string, string>): string {
+  const entries = Object.entries(vars)
+    .filter(([, v]) => typeof v === "string" && v.trim().length > 0)
+    .map(([k, v]) => `${k}:${v};`)
+    .join("");
+  return `${selector}{${entries}}`;
+}
 
 export default async function MarketingLayout({
   children,
@@ -32,23 +42,37 @@ export default async function MarketingLayout({
   const locale: AppLocale = resolvedParams.locale;
   const t = await getTranslations({ locale, namespace: "Nav" });
   const tQuick = await getTranslations({ locale, namespace: "QuickActions" });
-  const [contact, footerColumns, theme, cmsNavLinks] = await Promise.all([
+  const [contact, footerColumns, cmsNavLinks, publishedConfig] = await Promise.all([
     getSiteContactSettings(),
     getFooterStructure(),
-    getThemeTokens(),
     getPublishedCmsNavLinks(locale),
+    getPublishedSiteConfig(),
   ]);
   const phone = contact.phone;
 
-  const themeStyle = {
-    ...(theme.primary ? { "--primary": theme.primary } : {}),
-    ...(theme.background ? { "--background": theme.background } : {}),
-    ...(theme.surface ? { "--surface": theme.surface } : {}),
-    ...(theme.foreground ? { "--foreground": theme.foreground } : {}),
-  } as CSSProperties;
+  const themeStyle = siteThemeToCssVars(publishedConfig.config) as unknown as CSSProperties;
+  const theme = publishedConfig.config.theme.colors;
+  const agentName =
+    locale === "fr"
+      ? publishedConfig.config.ai?.name?.fr ?? "Sophie"
+      : publishedConfig.config.ai?.name?.en ?? "Sophie";
+  const agentAvatarSrc = publishedConfig.config.assets?.aiAgentAvatarPath ?? "/chat-sophie-avatar.png";
+
+  const themeVars = themeStyle as unknown as Record<string, string>;
+  const marketingCss = [
+    cssVarsToInlineRule("body", themeVars),
+    // Force page background/text on marketing routes regardless of component coverage.
+    `body{background:${theme.background};color:${theme.foreground};}`,
+    `body{background-image:radial-gradient(900px 500px at 15% -10%, color-mix(in oklab, ${theme.primary} 12%, transparent), transparent 55%),radial-gradient(900px 500px at 85% 0%, color-mix(in oklab, ${theme.primary} 10%, transparent), transparent 55%);background-repeat:no-repeat;}`,
+  ].join("\n");
 
   return (
-    <div className="flex min-h-dvh flex-col" style={themeStyle}>
+    <div
+      className="flex min-h-dvh flex-col"
+      style={{
+      }}
+    >
+      <style>{marketingCss}</style>
       <header className="sticky top-0 z-20 border-b border-foreground/10 bg-background/70 backdrop-blur">
         <Container className="flex h-16 items-center justify-between gap-4">
           <Link
@@ -230,7 +254,7 @@ export default async function MarketingLayout({
           </div>
         </Container>
       </footer>
-      <ChatWidget locale={locale} />
+      <ChatWidget locale={locale} agentName={agentName} avatarSrc={agentAvatarSrc} />
     </div>
   );
 }

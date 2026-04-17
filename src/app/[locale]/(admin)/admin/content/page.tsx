@@ -8,11 +8,12 @@ import { ContentAdminPanel } from "./panel";
 export default async function AdminContentPage() {
   const locale = await getLocale();
   await requireRole(locale, ["admin"]);
-  const title = locale === "en" ? "Site content" : "Contenu du site";
+  const title =
+    locale === "en" ? "Your public website" : "Votre site public";
   const lead =
     locale === "en"
-      ? "Phone, email, footer text and office addresses shown to visitors."
-      : "Téléphone, courriel, textes du pied de page et adresses affichés aux visiteurs.";
+      ? "Change what visitors see—colours, home page, extra pages, contact and footer—without touching code. Start with the four cards below."
+      : "Modifiez ce que les visiteurs voient—couleurs, page d’accueil, pages en plus, contact et pied de page—sans toucher au code. Commencez par les quatre cartes ci-dessous.";
 
   return (
     <Container className="py-8 sm:py-10">

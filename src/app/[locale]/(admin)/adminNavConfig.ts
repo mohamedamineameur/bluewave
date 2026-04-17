@@ -48,8 +48,8 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   },
   {
     segment: "/admin/content/pages",
-    labelFr: "Pages CMS",
-    labelEn: "CMS pages",
+    labelFr: "Pages supplémentaires",
+    labelEn: "Extra pages",
     allowedRoles: ["admin"],
   },
   {

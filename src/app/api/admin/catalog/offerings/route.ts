@@ -4,6 +4,8 @@ import { z } from "zod";
 import { requireAdminApi } from "@/app/api/admin/_utils";
 import { logAdminAction } from "@/server/audit/adminAudit";
 import { ServiceOffering } from "@/server/db/models/ServiceOffering";
+import { claimReservedSlug } from "@/server/slugs/slugReservationService";
+import { getSequelize } from "@/server/db/sequelize";
 
 const CreateOfferingSchema = z.object({
   categoryId: z.uuid(),
@@ -50,18 +52,52 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "validation_failed" }, { status: 400 });
   }
 
-  const created = await ServiceOffering.create({
-    categoryId: parsed.data.categoryId,
-    slug: parsed.data.slug,
-    titleFr: parsed.data.titleFr,
-    titleEn: parsed.data.titleEn,
-    descriptionFr: parsed.data.descriptionFr ?? null,
-    descriptionEn: parsed.data.descriptionEn ?? null,
-    baseDurationMin: parsed.data.baseDurationMin,
-    basePriceCents: parsed.data.basePriceCents,
-    currency: (parsed.data.currency ?? "CAD").toUpperCase(),
-    isActive: parsed.data.isActive ?? true,
+  const sequelize = getSequelize();
+  const outcome = await sequelize.transaction(async (transaction) => {
+    const created = await ServiceOffering.create(
+      {
+        categoryId: parsed.data.categoryId,
+        slug: parsed.data.slug,
+        titleFr: parsed.data.titleFr,
+        titleEn: parsed.data.titleEn,
+        descriptionFr: parsed.data.descriptionFr ?? null,
+        descriptionEn: parsed.data.descriptionEn ?? null,
+        baseDurationMin: parsed.data.baseDurationMin,
+        basePriceCents: parsed.data.basePriceCents,
+        currency: (parsed.data.currency ?? "CAD").toUpperCase(),
+        isActive: parsed.data.isActive ?? true,
+      },
+      { transaction },
+    );
+
+    const claim = await claimReservedSlug({
+      scope: "service_offering",
+      slug: parsed.data.slug,
+      reservedByUserId: authz.userId,
+      entityType: "service_offering",
+      entityId: created.id,
+      transaction,
+    });
+    if (!claim.ok) {
+      // If slug is already reserved/claimed by another request, roll back offering creation.
+      if (claim.error === "slug_taken" || claim.error === "forbidden" || claim.error === "expired") {
+        throw Object.assign(new Error("slug_conflict"), { code: "slug_conflict" as const });
+      }
+      throw Object.assign(new Error("slug_claim_failed"), { code: "slug_claim_failed" as const });
+    }
+
+    return created;
+  }).catch((err: unknown) => {
+    if (err instanceof Error && "code" in err && (err as { code?: string }).code === "slug_conflict") {
+      return null;
+    }
+    throw err;
   });
+
+  if (!outcome) {
+    return NextResponse.json({ error: "slug_taken" }, { status: 409 });
+  }
+  const created = outcome;
 
   await logAdminAction({
     actorUserId: authz.userId,

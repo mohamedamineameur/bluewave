@@ -4,6 +4,9 @@ import { AuthSessionProvider } from "./AuthSessionProvider";
 import { getMetadataBase } from "@/seo/metadata";
 import "./globals.css";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export const metadata: Metadata = {
   metadataBase: getMetadataBase(),
   title: "BlueWave",
@@ -36,7 +39,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;

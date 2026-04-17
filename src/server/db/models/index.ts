@@ -24,6 +24,9 @@ import { FooterColumn, initFooterColumnModel } from "./FooterColumn";
 import { FooterLink, initFooterLinkModel } from "./FooterLink";
 import { initAdminAuditLogModel } from "./AdminAuditLog";
 import { initCmsPageModel } from "./CmsPage";
+import { initSiteConfigPointerModel } from "./SiteConfigPointer";
+import { initSiteConfigVersionModel } from "./SiteConfigVersion";
+import { initSlugReservationModel } from "./SlugReservation";
 
 export function initModels(sequelize: Sequelize) {
   initUserModel(sequelize);
@@ -48,6 +51,9 @@ export function initModels(sequelize: Sequelize) {
   initFooterLinkModel(sequelize);
   initAdminAuditLogModel(sequelize);
   initCmsPageModel(sequelize);
+  initSiteConfigVersionModel(sequelize);
+  initSiteConfigPointerModel(sequelize);
+  initSlugReservationModel(sequelize);
 
   User.belongsToMany(Role, { through: UserRole, foreignKey: "userId", as: "roles" });
   Role.belongsToMany(User, { through: UserRole, foreignKey: "roleId", as: "users" });

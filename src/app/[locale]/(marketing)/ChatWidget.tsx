@@ -8,36 +8,50 @@ import type { AppLocale } from "@/i18n/routing";
 import { Button } from "@/ui/components/Button";
 import { cn } from "@/ui/cn";
 
-const CHAT_AVATAR_SRC = "/chat-sophie-avatar.png";
-
 type DialogMessage = { role: "user" | "assistant"; content: string };
 
 function copy(locale: AppLocale, fr: string, en: string) {
   return locale === "fr" ? fr : en;
 }
 
-function AgentAvatar({ size, className }: { size: number; className?: string }) {
+function AgentAvatar({
+  size,
+  className,
+  avatarSrc,
+}: {
+  size: number;
+  className?: string;
+  avatarSrc: string;
+}) {
   return (
     <Image
-      src={CHAT_AVATAR_SRC}
+      src={avatarSrc}
       alt=""
       width={size}
       height={size}
-      className={cn("rounded-full object-cover shadow-md ring-2 ring-white/90 dark:ring-white/15", className)}
+      className={cn("rounded-full object-cover shadow-md ring-2 ring-background/90", className)}
       sizes={`${size}px`}
     />
   );
 }
 
-function ChatTypingIndicator({ locale }: { locale: AppLocale }) {
+function ChatTypingIndicator({
+  locale,
+  agentName,
+  avatarSrc,
+}: {
+  locale: AppLocale;
+  agentName: string;
+  avatarSrc: string;
+}) {
   return (
     <div className="flex max-w-[min(100%,20rem)] items-end gap-2">
-      <AgentAvatar size={32} className="shrink-0 opacity-95" />
+      <AgentAvatar size={32} className="shrink-0 opacity-95" avatarSrc={avatarSrc} />
       <div
         className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-surface px-4 py-3 shadow-sm ring-1 ring-primary/[0.08] dark:bg-foreground/[0.12] dark:ring-white/10"
         role="status"
         aria-live="polite"
-        aria-label={copy(locale, "Sophie rédige une réponse", "Sophie is typing")}
+        aria-label={copy(locale, `${agentName} rédige une réponse`, `${agentName} is typing`)}
       >
         <span className="chat-typing-dot size-2 rounded-full bg-primary/65 dark:bg-primary-foreground/50" />
         <span className="chat-typing-dot size-2 rounded-full bg-primary/65 dark:bg-primary-foreground/50" />
@@ -47,7 +61,15 @@ function ChatTypingIndicator({ locale }: { locale: AppLocale }) {
   );
 }
 
-export function ChatWidget({ locale }: { locale: AppLocale }) {
+export function ChatWidget({
+  locale,
+  agentName,
+  avatarSrc,
+}: {
+  locale: AppLocale;
+  agentName: string;
+  avatarSrc: string;
+}) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<DialogMessage[]>([]);
   const [input, setInput] = useState("");
@@ -119,7 +141,7 @@ export function ChatWidget({ locale }: { locale: AppLocale }) {
       <button
         type="button"
         aria-expanded={open}
-        aria-label={copy(locale, "Ouvrir le chat avec Sophie, BlueWave", "Open chat with Sophie, BlueWave")}
+        aria-label={copy(locale, `Ouvrir le chat avec ${agentName}, BlueWave`, `Open chat with ${agentName}, BlueWave`)}
         onClick={() => setOpen(true)}
         className={cn(
           "fixed bottom-28 right-4 z-[35] md:bottom-8 md:right-8",
@@ -127,10 +149,15 @@ export function ChatWidget({ locale }: { locale: AppLocale }) {
           "shadow-[0_12px_40px_-8px_rgba(10,42,102,0.55)] ring-[3px] ring-background transition-transform duration-200 hover:scale-[1.04] active:scale-[0.98]",
         )}
       >
-        <span className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-primary to-[#061a40] ring-1 ring-white/20" />
+        <span
+          className="absolute inset-0 rounded-full ring-1 ring-foreground/10"
+          style={{
+            backgroundImage: "linear-gradient(135deg, var(--primary), var(--accent))",
+          }}
+        />
         <span className="relative size-[3.35rem] overflow-hidden rounded-full ring-2 ring-white/35">
           <Image
-            src={CHAT_AVATAR_SRC}
+            src={avatarSrc}
             alt=""
             width={54}
             height={54}
@@ -158,7 +185,7 @@ export function ChatWidget({ locale }: { locale: AppLocale }) {
           className="fixed inset-0 z-[45] flex items-end justify-end bg-black/40 p-3 backdrop-blur-[2px] md:items-center md:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label={copy(locale, "Discussion avec Sophie, BlueWave", "Chat with Sophie, BlueWave")}
+          aria-label={copy(locale, `Discussion avec ${agentName}, BlueWave`, `Chat with ${agentName}, BlueWave`)}
         >
           <button
             type="button"
@@ -168,36 +195,38 @@ export function ChatWidget({ locale }: { locale: AppLocale }) {
           />
           <div
             className={cn(
-              "relative flex max-h-[min(92dvh,680px)] w-[min(94vw,420px)] flex-col overflow-hidden rounded-[1.35rem]",
+              "relative flex max-h-[min(92dvh,680px)] w-[min(94vw,420px)] min-h-0 flex-col overflow-hidden rounded-[1.35rem]",
               "bg-background shadow-[0_24px_80px_-20px_rgba(10,42,102,0.35)] ring-1 ring-primary/10 dark:ring-white/10",
             )}
           >
             <header
               className={cn(
-                "relative overflow-hidden border-b border-white/25 px-5 pb-5 pt-5 text-white",
-                "bg-gradient-to-br from-[#1a4da8] via-[#0f3d8f] to-[#0a2a66]",
-                "shadow-[inset_0_-1px_0_rgba(255,255,255,0.12)]",
+                "relative shrink-0 overflow-hidden border-b border-foreground/10 px-5 pb-5 pt-5 text-primary-foreground",
+                "shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)]",
               )}
+              style={{
+                backgroundImage: "linear-gradient(135deg, var(--primary), var(--accent))",
+              }}
             >
-              <div className="pointer-events-none absolute -right-6 -top-10 size-40 rounded-full bg-sky-300/25 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-8 left-0 size-32 rounded-full bg-white/15 blur-2xl" />
+              <div className="pointer-events-none absolute -right-6 -top-10 size-40 rounded-full bg-background/15 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-8 left-0 size-32 rounded-full bg-background/10 blur-2xl" />
               <div className="relative flex items-center justify-between gap-4">
                 <div className="flex min-w-0 flex-1 items-center gap-4">
                   <div className="relative shrink-0">
-                    <AgentAvatar size={60} className="ring-[3px] ring-white/50 shadow-lg" />
+                    <AgentAvatar size={60} className="ring-[3px] ring-background/40 shadow-lg" avatarSrc={avatarSrc} />
                     <span
-                      className="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full border-[3px] border-[#0f3d8f] bg-emerald-400 shadow-md"
+                      className="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full border-[3px] border-primary/40 bg-emerald-400 shadow-md"
                       title={copy(locale, "En ligne", "Online")}
                     />
                   </div>
                   <div className="min-w-0 space-y-1">
-                    <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-white drop-shadow-sm">
+                    <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-primary-foreground/90 drop-shadow-sm">
                       {copy(locale, "BlueWave", "BlueWave")}
                     </p>
-                    <h2 className="truncate text-xl font-bold leading-tight tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
-                      Sophie
+                    <h2 className="truncate text-xl font-bold leading-tight tracking-tight text-primary-foreground drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
+                      {agentName}
                     </h2>
-                    <p className="line-clamp-2 text-[0.8125rem] font-medium leading-snug text-white/95">
+                    <p className="line-clamp-2 text-[0.8125rem] font-medium leading-snug text-primary-foreground/90">
                       {copy(locale, "Conseillère service client · Gatineau–Ottawa", "Customer advisor · Gatineau–Ottawa")}
                     </p>
                   </div>
@@ -205,8 +234,8 @@ export function ChatWidget({ locale }: { locale: AppLocale }) {
                 <button
                   type="button"
                   className={cn(
-                    "shrink-0 rounded-xl border border-white/35 bg-white/15 px-3.5 py-2.5 text-sm font-semibold text-white",
-                    "shadow-sm backdrop-blur-sm transition-colors hover:bg-white/25 active:bg-white/20",
+                    "shrink-0 rounded-xl border border-primary-foreground/25 bg-background/10 px-3.5 py-2.5 text-sm font-semibold text-primary-foreground",
+                    "shadow-sm backdrop-blur-sm transition-colors hover:bg-background/15 active:bg-background/12",
                     "min-h-11 min-w-[4.5rem]",
                   )}
                   onClick={() => setOpen(false)}
@@ -222,9 +251,9 @@ export function ChatWidget({ locale }: { locale: AppLocale }) {
             >
               {messages.length === 0 ? (
                 <div className="mx-auto flex max-w-[18rem] flex-col items-center rounded-2xl bg-surface/80 px-5 py-6 text-center shadow-sm ring-1 ring-primary/[0.06] dark:bg-foreground/[0.06] dark:ring-white/10">
-                  <AgentAvatar size={72} className="mb-3 ring-4 ring-white/80 dark:ring-white/10" />
+                  <AgentAvatar size={72} className="mb-3 ring-4 ring-white/80 dark:ring-white/10" avatarSrc={avatarSrc} />
                   <p className="text-sm font-semibold text-foreground">
-                    {copy(locale, "Bonjour, je suis Sophie.", "Hi, I'm Sophie.")}
+                    {copy(locale, `Bonjour, je suis ${agentName}.`, `Hi, I'm ${agentName}.`)}
                   </p>
                   <p className="mt-2 text-xs leading-relaxed text-muted dark:text-foreground/65">
                     {copy(
@@ -241,19 +270,22 @@ export function ChatWidget({ locale }: { locale: AppLocale }) {
                     <div
                       className={cn(
                         "max-w-[min(100%,18.5rem)] rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-relaxed",
-                        "bg-gradient-to-br from-primary to-[#0a2458] text-primary-foreground shadow-md shadow-primary/25",
+                        "text-primary-foreground shadow-md shadow-primary/25",
                       )}
+                      style={{
+                        backgroundImage: "linear-gradient(135deg, var(--primary), var(--accent))",
+                      }}
                     >
                       <p className="whitespace-pre-wrap break-words">{m.content}</p>
                     </div>
                   </div>
                 ) : (
                   <div key={i} className="flex max-w-[min(100%,20.5rem)] items-end gap-2">
-                    <AgentAvatar size={32} className="shrink-0" />
+                    <AgentAvatar size={32} className="shrink-0" avatarSrc={avatarSrc} />
                     <div
                       className={cn(
                         "flex-1 rounded-2xl rounded-bl-md px-3.5 py-2.5 text-sm leading-relaxed",
-                        "bg-white text-foreground shadow-sm ring-1 ring-primary/[0.08] dark:bg-foreground/[0.11] dark:text-foreground dark:ring-white/10",
+                        "bg-surface text-foreground shadow-sm ring-1 ring-primary/[0.08] dark:ring-white/10",
                       )}
                     >
                       <p className="whitespace-pre-wrap break-words">{m.content}</p>
@@ -261,19 +293,22 @@ export function ChatWidget({ locale }: { locale: AppLocale }) {
                   </div>
                 ),
               )}
-              {busy ? <ChatTypingIndicator locale={locale} /> : null}
+              {busy ? <ChatTypingIndicator locale={locale} agentName={agentName} avatarSrc={avatarSrc} /> : null}
             </div>
 
             {error ? (
-              <p className="border-t border-red-500/15 bg-red-500/[0.06] px-4 py-2 text-xs text-red-700 dark:text-red-300" role="alert">
+              <p
+                className="shrink-0 border-t border-red-500/15 bg-red-500/[0.06] px-4 py-2 text-xs text-red-700 dark:text-red-300"
+                role="alert"
+              >
                 {error}
               </p>
             ) : null}
 
-            <div className="border-t border-primary/[0.08] bg-background/95 p-3 dark:border-white/10">
+            <div className="shrink-0 border-t border-primary/[0.08] bg-background/95 p-3 dark:border-white/10">
               <div className="flex gap-2 rounded-2xl border border-primary/12 bg-surface/50 p-1.5 shadow-inner dark:border-white/10 dark:bg-foreground/[0.04] focus-within:border-primary/25 focus-within:ring-2 focus-within:ring-primary/20">
                 <label className="sr-only" htmlFor="chat-widget-input">
-                  {copy(locale, "Message à Sophie", "Message to Sophie")}
+                  {copy(locale, `Message à ${agentName}`, `Message to ${agentName}`)}
                 </label>
                 <textarea
                   id="chat-widget-input"

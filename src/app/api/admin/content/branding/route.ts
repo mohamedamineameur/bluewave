@@ -24,9 +24,15 @@ function safeImagePath(raw: string): string {
   const t = raw.trim();
   if (t === "") return "";
   if (t.includes("..")) return "";
-  if (!t.startsWith("/")) return "";
-  if (!/^\/[a-zA-Z0-9/_\-.]+$/.test(t)) return "";
-  return t;
+  // Legacy accepts local public paths. We also accept HTTPS URLs for Azure Blob public assets.
+  if (t.startsWith("/")) {
+    if (!/^\/[a-zA-Z0-9/_\-.]+$/.test(t)) return "";
+    return t;
+  }
+  if (/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9/_\-.%]+$/.test(t)) {
+    return t;
+  }
+  return "";
 }
 
 export async function GET() {
